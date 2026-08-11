@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Page Acessível com Suporte a Daltonismo</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Variáveis do Tema Padrão */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-header: #0f172a;
+      --bg-card: #ffffff;
+      --bg-footer: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border-color: #cbd5e1;
+      --focus-ring: #ea580c;
+      --font-scale: 1rem;
+    }
+
+    /* Tema de Alto Contraste */
+    body.high-contrast {
+      --bg-body: #000000;
+      --bg-header: #000000;
+      --bg-card: #000000;
+      --bg-footer: #000000;
+      --text-main: #ffffff;
+      --text-muted: #ffff00;
+      --text-light: #ffffff;
+      --primary: #ffff00;
+      --primary-hover: #ffffff;
+      --border-color: #ffffff;
+      --focus-ring: #00ff00;
+    }
+
+    body.high-contrast .btn,
+    body.high-contrast .btn-submit {
+      color: #000000 !important;
+      font-weight: 900;
+    }
+
+    /* Classes de Daltonismo via SVG Filters */
+    .filter-protanopia { filter: url('#protanopia'); }
+    .filter-deuteranopia { filter: url('#deuteranopia'); }
+    .filter-tritanopia { filter: url('#tritanopia'); }
+    .filter-achromatopsia { filter: url('#achromatopsia'); }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: var(--font-scale);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 10px;
+      background: var(--primary);
+      color: var(--text-light);
+      padding: 8px 16px;
+      z-index: 100;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 4px;
+      transition: top 0.2s;
+    }
+
+    .skip-link:focus {
+      top: 10px;
+    }
+
+    /* Foco Visível */
+    a:focus-visible, 
+    button:focus-visible, 
+    input:focus-visible, 
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Barra de Acessibilidade */
+    .accessibility-bar {
+      background-color: #1e293b;
+      padding: 0.5rem 0;
+    }
+
+    .accessibility-controls {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .accessibility-controls label {
+      color: #fff;
+      font-size: 0.875rem;
+      margin-bottom: 0;
+    }
+
+    .btn-tool, .select-tool {
+      background-color: transparent;
+      color: #fff;
+      border: 1px solid #94a3b8;
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .select-tool {
+      background-color: #1e293b;
+    }
+
+    .btn-tool:hover {
+      background-color: #334155;
+    }
+
+    /* Hero */
+    header {
+      background-color: var(--bg-header);
+      color: var(--text-light);
+      padding: 4.5rem 0;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--text-light);
+    }
+
+    header p {
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      max-width: 650px;
+      margin: 0 auto 2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--primary);
+      color: var(--text-light);
+      padding: 0.875rem 1.75rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Seções */
+    section {
+      padding: 4rem 0;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Grid de Benefícios */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      padding: 1.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .card p {
+      color: var(--text-muted);
+    }
+
+    /* Formulário */
+    .contact-section {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .form-wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      border: 1px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 8px;
+      background-color: var(--bg-body);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .required-tag {
+      color: #dc2626;
+      margin-left: 0.25rem;
+    }
+
+    input, textarea {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--primary);
+      color: var(--text-light);
+      border: none;
+      padding: 1rem;
+      font-size: 1.125rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Rodapé */
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      background-color: var(--bg-footer);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <svg style="display: none;" aria-hidden="true">
+    <filter id="protanopia">
+      <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0 0.558, 0.442, 0, 0, 0 0, 0.242, 0.758, 0, 0 0, 0, 0, 1, 0" />
+    </filter>
+    <filter id="deuteranopia">
+      <feColorMatrix type="matrix" values="0.625, 0.375, 0, 0, 0 0.70, 0.30, 0, 0, 0 0, 0.30, 0.70, 0, 0 0, 0, 0, 1, 0" />
+    </filter>
+    <filter id="tritanopia">
+      <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0 0, 0.433, 0.567, 0, 0 0, 0.475, 0.525, 0, 0 0, 0, 0, 1, 0" />
+    </filter>
+    <filter id="achromatopsia">
+      <feColorMatrix type="matrix" values="0.299, 0.587, 0.114, 0, 0 0.299, 0.587, 0.114, 0, 0 0.299, 0.587, 0.114, 0, 0 0, 0, 0, 1, 0" />
+    </filter>
+  </svg>
+
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <div class="accessibility-bar" role="region" aria-label="Ferramentas de acessibilidade">
+    <div class="container accessibility-controls">
+      <button type="button" class="btn-tool" id="btn-increase-font" aria-label="Aumentar tamanho da fonte">A+</button>
+      <button type="button" class="btn-tool" id="btn-decrease-font" aria-label="Diminuir tamanho da fonte">A-</button>
+      <button type="button" class="btn-tool" id="btn-toggle-contrast" aria-pressed="false">Alto Contraste</button>
+      
+      <label for="select-daltonismo">Visão:</label>
+      <select id="select-daltonismo" class="select-tool" aria-label="Selecione um modo de cor ou daltonismo">
+        <option value="none">Padrão</option>
+        <option value="protanopia">Protanopia (Sem vermelho)</option>
+        <option value="deuteranopia">Deuteranopia (Sem verde)</option>
+        <option value="tritanopia">Tritanopia (Sem azul)</option>
+        <option value="achromatopsia">Acromatopsia (Monocromático)</option>
+      </select>
+    </div>
+  </div>
+
+  <header role="banner">
+    <div class="container">
+      <h1>Transforme Seus Resultados Hoje</h1>
+      <p>Uma solução simples, rápida e 100% inclusiva para alavancar seu projeto.</p>
+      <a href="#formulario-contato" class="btn">Entrar em Contato</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal">
+    <section class="features" aria-labelledby="titulo-beneficios">
+      <div class="container">
+        <h2 id="titulo-beneficios">Por que escolher nossa solução?</h2>
+        
+        <div class="grid">
+          <article class="card">
+            <h3><span aria-hidden="true">🚀 </span>Rapidez</h3>
+            <p>Implementação prática e sem fricção desde o primeiro minuto.</p>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">🔒 </span>Segurança</h3>
+            <p>Seus dados e processos protegidos com as melhores práticas.</p>
+          </article>
+
+          <article class="card">
+            <h3><span aria-hidden="true">📈 </span>Resultados</h3>
+            <p>Foco direto nas métricas que realmente geram impacto no seu negócio.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="formulario-contato" class="contact-section" aria-labelledby="titulo-contato">
+      <div class="container">
+        <h2 id="titulo-contato">Fale Conosco</h2>
+        
+        <div class="form-wrapper">
+          <form action="#" method="POST" novalidate>
+            <div class="form-group">
+              <label for="nome">Nome Completo <span class="required-tag" aria-hidden="true">*</span></label>
+              <input type="text" id="nome" name="nome" required aria-required="true" autocomplete="name" placeholder="Ex: Maria Silva">
+            </div>
+
+            <div class="form-group">
+              <label for="email">E-mail <span class="required-tag" aria-hidden="true">*</span></label>
+              <input type="email" id="email" name="email" required aria-required="true" autocomplete="email" placeholder="nome@exemplo.com">
+            </div>
+
+            <div class="form-group">
+              <label for="mensagem">Mensagem <span class="required-tag" aria-hidden="true">*</span></label>
+              <textarea id="mensagem" name="mensagem" rows="4" required aria-required="true" placeholder="Escreva sua mensagem aqui..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Enviar Mensagem</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>&copy; 2026 Minha Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    let currentFontSize = 1;
+    const root = document.documentElement;
+    const body = document.body;
+    const contrastBtn = document.getElementById('btn-toggle-contrast');
+    const daltonismoSelect = document.getElementById('select-daltonismo');
+
+    // Fonte
+    document.getElementById('btn-increase-font').addEventListener('click', () => {
+      if (currentFontSize < 1.4) {
+        currentFontSize += 0.1;
+        root.style.setProperty('--font-scale', `${currentFontSize}rem`);
+      }
+    });
+
+    document.getElementById('btn-decrease-font').addEventListener('click', () => {
+      if (currentFontSize > 0.8) {
+        currentFontSize -= 0.1;
+        root.style.setProperty('--font-scale', `${currentFontSize}rem`);
+      }
+    });
+
+    // Alto Contraste
+    contrastBtn.addEventListener('click', () => {
+      body.classList.toggle('high-contrast');
+      const isPressed = body.classList.contains('high-contrast');
+      contrastBtn.setAttribute('aria-pressed', isPressed);
+    });
+
+    // Filtros de Daltonismo
+    daltonismoSelect.addEventListener('change', (e) => {
+      const filterClasses = ['filter-protanopia', 'filter-deuteranopia', 'filter-tritanopia', 'filter-achromatopsia'];
+      body.classList.remove(...filterClasses);
+
+      const selectedValue = e.target.value;
+      if (selectedValue !== 'none') {
+        body.classList.add(`filter-${selectedValue}`);
+      }
+    });
+  </script>
+
+</body>
+</html>
